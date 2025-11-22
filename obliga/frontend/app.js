@@ -10,7 +10,7 @@ async function cargarParticipantes() {
         return;
     }
 
-    const resp = await fetch(`${API}/reservas/${id}`);
+    const resp = await fetch(`${API}/reservas`);
     const data = await resp.json();
 
     if (!resp.ok) {
@@ -51,7 +51,7 @@ function crearParticipante() {
 
 /* SALAS */
 function cargarSalas() {
-    fetch(API + "/salas")
+    fetch(`${API}/salas`)
         .then(r => r.json())
         .then(data => {
             document.getElementById("lista").innerHTML =
@@ -60,7 +60,7 @@ function cargarSalas() {
 }
 
 function crearSala() {
-    fetch(`${API}/salas`, {
+    fetch(`${API}/salas`), {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -71,7 +71,7 @@ function crearSala() {
             capacidad: document.getElementById("capacidad").value,
             tipo: document.getElementById("tipo").value
         })
-    })
+    }
     .then(response => response.json())
     .then(respuesta => {
         alert(respuesta.mensaje || "Sala creada correctamente");
@@ -84,7 +84,7 @@ function crearSala() {
 
 /* RESERVAS */
 function cargarReservas() {
-    fetch(API + "/reservas")
+    fetch(`${API}/reservas`)
         .then(r => r.json())
         .then(data => {
             document.getElementById("lista").innerHTML =
