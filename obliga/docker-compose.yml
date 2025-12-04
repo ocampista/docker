@@ -1,46 +1,43 @@
-version: '3.8'
-
 services:
   backend:
-    build: ./backend  # Construye la imagen usando el Dockerfile en el directorio actual
+    build: ./backend
     container_name: obligatorio_backend
-    expose:
-      - "5000"
+    ports:
+      - "5000:5000"
     environment:
-      # Opcional: variables de entorno para la app (no usadas directamente sin modificar codigo)
-      - FLASK_ENV=production
-    networks:
-      - app_net
-    # depende de la BD para iniciarse después (opcional, requiere version: "3.9" o depends_on simple)
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASS=rootpassword
+      - DB_NAME=gestion_salas
     depends_on:
       - db
+    networks:
+      - app_net
+    restart: on-failure
+
 
   db:
     image: mysql:8.0
     container_name: obligatorio_db
     environment:
-      - MYSQL_ROOT_PASSWORD=rootpassword    # contraseña del usuario root:contentReference[oaicite:6]{index=6}
-      - MYSQL_DATABASE=gestion_salas        # crea la base de datos inicial
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=gestion_salas
     volumes:
-      - ./obliga/backend/database/db.sql/TablasObligatorio.sql:/docker-entrypoint-initdb.d/1_schema.sql:ro
-      - ./obliga/backend/database/db.sql/IngresoDatos.sql:/docker-entrypoint-initdb.d/2_data.sql:ro
+      - ./backend/database/TablasObligatorio.sql:/docker-entrypoint-initdb.d/1_schema.sql:ro
+      - ./backend/database/IngresoDatos.sql:/docker-entrypoint-initdb.d/2_data.sql:ro
       - mysql_data:/var/lib/mysql
     networks:
       - app_net
 
-  nginx:
-    image: nginx:latest
-    container_name: obligatorio_nginx
+  frontend:
+    build: ./frontend
+    container_name: obligatorio_frontend
     ports:
       - "80:80"
-    volumes:
-      - ./frontend:/usr/share/nginx/html:ro
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - backend
     networks:
       - app_net
-
 
 volumes:
   mysql_data:
